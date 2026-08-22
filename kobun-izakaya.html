@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kobun — Izakaya &amp; Sake Bar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#15130f;
+    --ink-2:#1c1a15;
+    --paper:#ece4d3;
+    --paper-dim:#c9bfa9;
+    --lantern:#c1432e;
+    --lantern-glow:#e2603f;
+    --gold:#b6903f;
+    --green:#3a4a3f;
+    --line: rgba(236,228,211,0.14);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-weight:300;
+    overflow-x:hidden;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+  }
+  h1,h2,h3,.mincho{ font-family:'Shippori Mincho', serif; font-weight:600; letter-spacing:0.02em;}
+
+  a{color:inherit; text-decoration:none;}
+  ::selection{ background:var(--lantern); color:var(--paper);}
+
+  /* focus visibility */
+  a:focus-visible, button:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
+
+  .veil{
+    position:fixed; inset:0; pointer-events:none; z-index:5;
+    background: radial-gradient(ellipse at 50% -10%, rgba(226,96,63,0.10), transparent 55%);
+  }
+
+  /* ===== NAV ===== */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:22px 6vw;
+    background:linear-gradient(to bottom, rgba(21,19,15,0.92), transparent);
+    transition: padding 0.3s ease;
+  }
+  .brand{ font-size:1.3rem; letter-spacing:0.08em; display:flex; align-items:baseline; gap:8px;}
+  .brand span{ font-family:'Zen Kaku Gothic New'; font-size:0.62rem; letter-spacing:0.32em; color:var(--gold); font-weight:400;}
+  nav ul{ display:flex; gap:2.4rem; list-style:none; font-size:0.78rem; letter-spacing:0.14em; text-transform:uppercase;}
+  nav a{ position:relative; padding-bottom:4px; opacity:0.85;}
+  nav a::after{ content:""; position:absolute; left:0; bottom:0; width:0; height:1px; background:var(--lantern-glow); transition:width 0.35s ease;}
+  nav a:hover::after, nav a:focus-visible::after{ width:100%;}
+  .nav-toggle{ display:none; background:none; border:none; color:var(--paper); font-size:1.4rem;}
+
+  @media (max-width:820px){
+    nav ul{ display:none; }
+    .nav-toggle{ display:block; }
+  }
+
+  /* ===== HERO ===== */
+  .hero{
+    min-height:100svh;
+    position:relative;
+    display:flex; align-items:center;
+    padding:0 6vw;
+    background:
+      radial-gradient(1100px 700px at 82% 18%, rgba(193,67,46,0.16), transparent 60%),
+      linear-gradient(180deg, #17140f 0%, #15130f 60%);
+    overflow:hidden;
+  }
+  .strokes{ position:absolute; inset:0; opacity:0.5; mix-blend-mode:screen; pointer-events:none;}
+  .strokes svg{ width:100%; height:100%;}
+
+  .kanji-col{
+    position:absolute; right:8vw; top:50%; transform:translateY(-50%);
+    writing-mode:vertical-rl;
+    font-family:'Shippori Mincho';
+    font-size:2.6rem;
+    color:rgba(236,228,211,0.06);
+    letter-spacing:0.5rem;
+    user-select:none;
+  }
+
+  .hero-inner{ position:relative; z-index:2; max-width:640px;}
+  .eyebrow{
+    font-size:0.72rem; letter-spacing:0.35em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:1.6rem; display:flex; align-items:center; gap:14px;
+  }
+  .eyebrow::before{ content:""; width:34px; height:1px; background:var(--gold);}
+  .hero h1{
+    font-size:clamp(3rem, 7vw, 5.6rem);
+    line-height:1.04;
+    color:var(--paper);
+  }
+  .hero h1 em{ font-style:normal; color:var(--lantern-glow);}
+  .hero p{
+    margin-top:1.6rem; max-width:420px; font-size:1.02rem; line-height:1.75; color:var(--paper-dim);
+  }
+  .hero-cta{ margin-top:2.6rem; display:flex; gap:1.1rem; flex-wrap:wrap;}
+  .btn{
+    display:inline-block; padding:0.95rem 2rem; font-size:0.8rem; letter-spacing:0.14em; text-transform:uppercase;
+    border:1px solid var(--paper); transition:all 0.35s ease;
+  }
+  .btn-solid{ background:var(--lantern); border-color:var(--lantern); color:#17140f; font-weight:700;}
+  .btn-solid:hover{ background:var(--lantern-glow); border-color:var(--lantern-glow);}
+  .btn-ghost:hover{ background:var(--paper); color:var(--ink);}
+
+  .scroll-cue{
+    position:absolute; bottom:2.6rem; left:6vw; font-size:0.68rem; letter-spacing:0.25em; text-transform:uppercase;
+    color:var(--paper-dim); display:flex; align-items:center; gap:10px;
+  }
+  .scroll-cue .line{ width:1px; height:34px; background:linear-gradient(var(--gold), transparent); animation:drip 2.2s ease-in-out infinite;}
+  @keyframes drip{ 0%,100%{ opacity:0.3;} 50%{ opacity:1;} }
+
+  /* ===== SECTION SHELL ===== */
+  section{ position:relative; padding:7.5rem 6vw;}
+  .section-head{ max-width:640px; margin-bottom:3.6rem;}
+  .section-head .eyebrow{ margin-bottom:1rem;}
+  .section-head h2{ font-size:clamp(2.1rem, 4vw, 3rem); color:var(--paper);}
+  .section-head p{ margin-top:1rem; color:var(--paper-dim); line-height:1.7; max-width:520px; font-size:0.98rem;}
+
+  /* ===== ABOUT ===== */
+  .about{ background:var(--ink-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .about-grid{ display:grid; grid-template-columns:1fr 1fr; gap:5vw; align-items:center;}
+  .about-art{
+    aspect-ratio:4/5; border:1px solid var(--line); position:relative;
+    background:
+      repeating-linear-gradient(135deg, rgba(182,144,63,0.06) 0 2px, transparent 2px 26px),
+      linear-gradient(160deg, #221d16, #17140f);
+  }
+  .about-art::before{
+    content:"01";
+    position:absolute; top:1.4rem; left:1.4rem; font-family:'Shippori Mincho'; color:var(--gold); font-size:0.8rem; letter-spacing:0.2em;
+  }
+  .about-art .glow{ position:absolute; width:60%; height:60%; left:20%; top:20%; border-radius:50%; background:radial-gradient(circle, rgba(226,96,63,0.28), transparent 70%); filter:blur(10px);}
+  .about-copy p{ color:var(--paper-dim); line-height:1.85; margin-bottom:1.3rem; font-size:1rem;}
+  .about-copy p:first-child{ color:var(--paper); font-size:1.15rem; font-family:'Shippori Mincho'; font-weight:400; line-height:1.6;}
+
+  /* ===== MENU ===== */
+  .menu-tabs{ display:flex; gap:0; border-bottom:1px solid var(--line); margin-bottom:2.6rem; flex-wrap:wrap;}
+  .menu-tab{
+    padding:0.9rem 1.6rem; font-size:0.76rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--paper-dim);
+    border-bottom:2px solid transparent; cursor:pointer; background:none; font-family:'Zen Kaku Gothic New';
+  }
+  .menu-tab.active{ color:var(--lantern-glow); border-color:var(--lantern-glow);}
+  .menu-panel{ display:none; }
+  .menu-panel.active{ display:block; animation:fadeUp 0.5s ease;}
+  @keyframes fadeUp{ from{ opacity:0; transform:translateY(10px);} to{ opacity:1; transform:translateY(0);} }
+
+  .menu-list{ display:grid; grid-template-columns:1fr 1fr; gap:0 4vw;}
+  .menu-item{
+    display:flex; justify-content:space-between; gap:1.2rem; padding:1.3rem 0; border-bottom:1px dashed var(--line);
+  }
+  .menu-item .name{ color:var(--paper); font-size:1.02rem; font-family:'Shippori Mincho'; font-weight:500;}
+  .menu-item .desc{ color:var(--paper-dim); font-size:0.85rem; margin-top:0.3rem; line-height:1.5;}
+  .menu-item .price{ color:var(--gold); font-family:'Shippori Mincho'; white-space:nowrap; padding-top:0.1rem;}
+
+  @media (max-width:760px){ .menu-list{ grid-template-columns:1fr;} }
+
+  /* ===== SIGNATURE: LANTERN STRIP ===== */
+  .lantern-strip{
+    background:var(--ink); padding:6rem 0; position:relative; overflow:hidden;
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  }
+  .strip-track{
+    display:flex; gap:0; width:max-content; animation:scrollStrip 34s linear infinite;
+  }
+  .lantern-strip:hover .strip-track{ animation-play-state:paused;}
+  .lantern{
+    width:180px; text-align:center; padding:0 2.4rem; position:relative;
+  }
+  .lantern .bulb{
+    width:64px; height:78px; margin:0 auto 1rem; border-radius:50% 50% 46% 46%;
+    background:radial-gradient(circle at 50% 35%, var(--lantern-glow), var(--lantern) 70%);
+    box-shadow:0 0 34px 6px rgba(226,96,63,0.45);
+    position:relative;
+  }
+  .lantern .bulb::before, .lantern .bulb::after{
+    content:""; position:absolute; left:50%; transform:translateX(-50%); background:var(--gold);
+  }
+  .lantern .bulb::before{ top:-10px; width:3px; height:12px;}
+  .lantern .bulb::after{ bottom:-8px; width:20px; height:3px; border-radius:2px;}
+  .lantern .cap{ font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--paper-dim);}
+  @keyframes scrollStrip{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
+
+  /* ===== RESERVE ===== */
+  .reserve{ background:var(--ink-2);}
+  .reserve-grid{ display:grid; grid-template-columns:1fr 1fr; gap:5vw;}
+  .info-block{ margin-bottom:2.2rem;}
+  .info-block h3{ font-size:0.72rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:0.7rem; font-family:'Zen Kaku Gothic New'; font-weight:500;}
+  .info-block p{ color:var(--paper-dim); line-height:1.7; font-size:0.96rem;}
+
+  form{ display:flex; flex-direction:column; gap:1.2rem;}
+  .form-row{ display:grid; grid-template-columns:1fr 1fr; gap:1.2rem;}
+  label{ font-size:0.68rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--paper-dim); margin-bottom:0.5rem; display:block;}
+  input, select{
+    width:100%; background:transparent; border:none; border-bottom:1px solid var(--line);
+    color:var(--paper); padding:0.7rem 0.1rem; font-family:'Zen Kaku Gothic New'; font-size:0.95rem;
+  }
+  input:focus, select:focus{ outline:none; border-color:var(--gold);}
+  select option{ background:var(--ink);}
+  .form-submit{ margin-top:0.6rem; align-self:flex-start;}
+  @media (max-width:600px){ .form-row{ grid-template-columns:1fr;} .reserve-grid{ grid-template-columns:1fr;} }
+
+  /* ===== FOOTER ===== */
+  footer{
+    padding:3.2rem 6vw; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.2rem;
+    border-top:1px solid var(--line); font-size:0.78rem; color:var(--paper-dim);
+  }
+  footer .brand{ font-size:1rem;}
+  .foot-links{ display:flex; gap:1.8rem; list-style:none;}
+
+  .reveal{ opacity:0; transform:translateY(24px); transition:opacity 0.8s ease, transform 0.8s ease;}
+  .reveal.in{ opacity:1; transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="veil"></div>
+
+<header>
+  <a href="#top" class="brand">KOBUN <span>izakaya &amp; sake</span></a>
+  <nav>
+    <ul>
+      <li><a href="#about">Story</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#reserve">Reserve</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="hero" id="top">
+  <div class="strokes" aria-hidden="true">
+    <svg viewBox="0 0 800 800" preserveAspectRatio="none">
+      <line x1="0" y1="120" x2="800" y2="60" stroke="#e2603f" stroke-width="1"/>
+      <line x1="0" y1="680" x2="800" y2="740" stroke="#b6903f" stroke-width="1"/>
+    </svg>
+  </div>
+  <div class="kanji-col" aria-hidden="true">酒場 · 炉端 · 小鉢</div>
+  <div class="hero-inner">
+    <div class="eyebrow">Est. 2016 · West Loop</div>
+    <h1>Small plates.<br>Cold sake.<br><em>No rush.</em></h1>
+    <p>Kobun is a 30-seat izakaya built around a charcoal robata grill — skewers, smoke, and a sake list poured by people who taste everything before it goes on the menu.</p>
+    <div class="hero-cta">
+      <a href="#reserve" class="btn btn-solid">Reserve a table</a>
+      <a href="#menu" class="btn btn-ghost">View the menu</a>
+    </div>
+  </div>
+  <div class="scroll-cue"><div class="line"></div>Scroll</div>
+</section>
+
+<section class="about" id="about">
+  <div class="about-grid">
+    <div class="about-art reveal"><div class="glow"></div></div>
+    <div class="about-copy reveal">
+      <p>We opened Kobun with one rule: everything that touches the grill gets tasted twice — once by the cook, once by whoever's standing closest.</p>
+      <p>The counter seats twelve around the robata, close enough to watch the charcoal work. Everyone else sits low, at reclaimed elm tables, under paper light that never quite reaches the corners of the room.</p>
+      <p>The menu changes with the fish market and the farm boxes — what's listed today may be gone by the weekend. That's on purpose.</p>
+    </div>
+  </div>
+</section>
+
+<section id="menu">
+  <div class="section-head reveal">
+    <div class="eyebrow">The Menu</div>
+    <h2>Tonight's board</h2>
+    <p>A working menu — small plates built for sharing, grilled to order, and priced to order three rounds without thinking twice.</p>
+  </div>
+
+  <div class="menu-tabs" role="tablist">
+    <button class="menu-tab active" data-tab="robata" role="tab" aria-selected="true">Robata</button>
+    <button class="menu-tab" data-tab="small" role="tab" aria-selected="false">Small Plates</button>
+    <button class="menu-tab" data-tab="rice" role="tab" aria-selected="false">Rice &amp; Noodle</button>
+    <button class="menu-tab" data-tab="sake" role="tab" aria-selected="false">Sake &amp; Drinks</button>
+  </div>
+
+  <div class="menu-panel active" data-panel="robata">
+    <div class="menu-list">
+      <div class="menu-item"><div><div class="name">Negima</div><div class="desc">Thigh &amp; scallion, tare glaze</div></div><div class="price">$6</div></div>
+      <div class="menu-item"><div><div class="name">Tsukune</div><div class="desc">Chicken meatball, raw yolk</div></div><div class="price">$7</div></div>
+      <div class="menu-item"><div><div class="name">Shishito</div><div class="desc">Blistered, bonito salt</div></div><div class="price">$8</div></div>
+      <div class="menu-item"><div><div class="name">Sawara</div><div class="desc">Spanish mackerel, yuzu kosho</div></div><div class="price">$11</div></div>
+      <div class="menu-item"><div><div class="name">Wagyu Zabuton</div><div class="desc">Char-grilled, ponzu</div></div><div class="price">$19</div></div>
+      <div class="menu-item"><div><div class="name">Shiitake</div><div class="desc">Whole grilled, garlic butter</div></div><div class="price">$7</div></div>
+    </div>
+  </div>
+
+  <div class="menu-panel" data-panel="small">
+    <div class="menu-list">
+      <div class="menu-item"><div><div class="name">Hiyayakko</div><div class="desc">Silken tofu, ginger, bonito</div></div><div class="price">$6</div></div>
+      <div class="menu-item"><div><div class="name">Agedashi Tofu</div><div class="desc">Crisp fried, dashi broth</div></div><div class="price">$8</div></div>
+      <div class="menu-item"><div><div class="name">Karaage</div><div class="desc">Fried chicken thigh, lemon</div></div><div class="price">$9</div></div>
+      <div class="menu-item"><div><div class="name">Tako Wasa</div><div class="desc">Octopus, wasabi, seaweed</div></div><div class="price">$10</div></div>
+    </div>
+  </div>
+
+  <div class="menu-panel" data-panel="rice">
+    <div class="menu-list">
+      <div class="menu-item"><div><div class="name">Tamago Kake Gohan</div><div class="desc">Raw egg rice, nori, soy</div></div><div class="price">$6</div></div>
+      <div class="menu-item"><div><div class="name">Yaki Onigiri</div><div class="desc">Grilled rice ball, miso glaze</div></div><div class="price">$5</div></div>
+      <div class="menu-item"><div><div class="name">Mazemen</div><div class="desc">Brothless noodle, chili oil, egg</div></div><div class="price">$14</div></div>
+    </div>
+  </div>
+
+  <div class="menu-panel" data-panel="sake">
+    <div class="menu-list">
+      <div class="menu-item"><div><div class="name">Junmai, house pour</div><div class="desc">Dry, rice-forward</div></div><div class="price">$10</div></div>
+      <div class="menu-item"><div><div class="name">Nigori, cloudy</div><div class="desc">Sweet, unfiltered</div></div><div class="price">$12</div></div>
+      <div class="menu-item"><div><div class="name">Highball</div><div class="desc">Whisky, soda, lemon peel</div></div><div class="price">$9</div></div>
+      <div class="menu-item"><div><div class="name">Umeshu Soda</div><div class="desc">Plum wine, sparkling</div></div><div class="price">$9</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="lantern-strip" aria-hidden="true">
+  <div class="strip-track" id="stripTrack"></div>
+</div>
+
+<section class="reserve" id="reserve">
+  <div class="reserve-grid">
+    <div class="reveal">
+      <div class="section-head" style="margin-bottom:2.4rem;">
+        <div class="eyebrow">Visit</div>
+        <h2>Reserve a table</h2>
+      </div>
+      <div class="info-block">
+        <h3>Hours</h3>
+        <p>Tuesday – Sunday, 5:30pm – midnight<br>Closed Mondays</p>
+      </div>
+      <div class="info-block">
+        <h3>Address</h3>
+        <p>214 W. Fulton Market, Chicago, IL</p>
+      </div>
+      <div class="info-block">
+        <h3>Notes</h3>
+        <p>Counter seating is first-come. Parties of 6+, call us directly at (312) 555-0148.</p>
+      </div>
+    </div>
+    <div class="reveal">
+      <form onsubmit="event.preventDefault(); document.getElementById('formMsg').style.display='block';">
+        <div class="form-row">
+          <div><label for="fname">Name</label><input id="fname" type="text" required></div>
+          <div><label for="fphone">Phone</label><input id="fphone" type="tel" required></div>
+        </div>
+        <div class="form-row">
+          <div><label for="fdate">Date</label><input id="fdate" type="date" required></div>
+          <div><label for="ftime">Time</label><input id="ftime" type="time" required></div>
+        </div>
+        <div>
+          <label for="fparty">Party size</label>
+          <select id="fparty">
+            <option>2 guests</option>
+            <option>3 guests</option>
+            <option>4 guests</option>
+            <option>5 guests</option>
+            <option>6+ guests — please call</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-solid form-submit">Request reservation</button>
+        <p id="formMsg" style="display:none; color:var(--gold); font-size:0.85rem; margin-top:0.4rem;">Request received — we'll confirm by text shortly.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <a href="#top" class="brand">KOBUN</a>
+  <ul class="foot-links">
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#reserve">Reserve</a></li>
+    <li><a href="#about">Story</a></li>
+  </ul>
+  <span>© 2026 Kobun Izakaya</span>
+</footer>
+
+<script>
+  // Menu tabs
+  const tabs = document.querySelectorAll('.menu-tab');
+  const panels = document.querySelectorAll('.menu-panel');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+      panels.forEach(p => p.classList.remove('active'));
+      tab.classList.add('active'); tab.setAttribute('aria-selected','true');
+      document.querySelector(`.menu-panel[data-panel="${tab.dataset.tab}"]`).classList.add('active');
+    });
+  });
+
+  // Lantern strip generation
+  const words = ["炉端","酒場","小鉢","刺身","焼き鳥","日本酒"];
+  const track = document.getElementById('stripTrack');
+  let html = '';
+  for(let i=0;i<16;i++){
+    html += `<div class="lantern"><div class="bulb"></div><div class="cap mincho">${words[i % words.length]}</div></div>`;
+  }
+  track.innerHTML = html + html; // duplicate for seamless loop
+
+  // Reveal on scroll
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
